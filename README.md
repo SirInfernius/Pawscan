@@ -4,7 +4,8 @@ A polished, **browser-only** image classifier built with **Google Teachable Mach
 **TensorFlow.js**. Drop in a photo of a cat or a dog and the model answers instantly — no
 backend, no account, and no photo ever leaves your device.
 
-> **Live demo:** `https://<your-username>.github.io/pawscan/` ← replace after publishing
+> **Source:** https://github.com/SirInfernius/Pawscan
+> **Live demo:** https://sirinfernius.github.io/pawscan/ (enable GitHub Pages once — see below)
 
 ---
 
@@ -109,6 +110,13 @@ k-nearest-neighbours. Three photos per class are enough to get started; 15+ is m
 ---
 
 ## ☁️ Publish to GitHub
+
+```bash
+git clone https://github.com/SirInfernius/Pawscan.git
+cd Pawscan
+```
+
+To publish your own fork:
 
 ```bash
 git init
