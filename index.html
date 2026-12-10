@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PawScan — Cat vs Dog AI Classifier</title>
+  <meta name="description" content="A cat vs dog image classifier built with Teachable Machine and TensorFlow.js. Runs entirely in your browser." />
+  <meta name="theme-color" content="#0b0b10" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🐾</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="orb orb-a" aria-hidden="true"></div>
+  <div class="orb orb-b" aria-hidden="true"></div>
+
+  <header class="header">
+    <a class="brand" href="./" aria-label="PawScan home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <ellipse cx="6.6" cy="8.4" rx="1.9" ry="2.4" />
+          <ellipse cx="11.8" cy="6.8" rx="1.9" ry="2.4" />
+          <ellipse cx="17.2" cy="8.4" rx="1.9" ry="2.4" />
+          <path d="M11.9 11.4c-3 0-5.4 2.1-5.4 4.5 0 1.8 1.4 3 3.3 3 .9 0 1.4-.3 2.1-.3s1.2.3 2.1.3c1.9 0 3.3-1.2 3.3-3 0-2.4-2.4-4.5-5.4-4.5Z" />
+        </svg>
+      </span>
+      <span class="brand-name">Paw<strong>Scan</strong></span>
+    </a>
+    <div class="status" id="status" data-mode="loading" role="status">
+      <span class="status-dot"></span>
+      <span class="status-text" id="statusText">Loading model…</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>Teachable Machine × TensorFlow.js</p>
+      <h1>Is it a <em class="cat">cat</em><br />or a <em class="dog">dog</em>?</h1>
+      <p class="lede">Drop in a photo and watch the model guess. Everything runs on your device — no uploads, no server, no waiting.</p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab is-active" id="tab-try" role="tab" aria-selected="true" aria-controls="panel-try" data-tab="try">Try it</button>
+      <button class="tab" id="tab-train" role="tab" aria-selected="false" aria-controls="panel-train" tabindex="-1" data-tab="train">Train your own</button>
+      <button class="tab" id="tab-how" role="tab" aria-selected="false" aria-controls="panel-how" tabindex="-1" data-tab="how">How it works</button>
+    </nav>
+
+    <div class="panels">
+      <!-- ======================= TRY ======================= -->
+      <section class="panel" id="panel-try" role="tabpanel" aria-labelledby="tab-try">
+        <div class="try-grid">
+          <article class="card">
+            <div class="stage" id="stage">
+              <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload a photo of a cat or dog">
+                <div class="dropzone-inner">
+                  <span class="drop-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="16" rx="3" />
+                      <circle cx="9" cy="10" r="1.6" />
+                      <path d="m4 17 4.5-4.5a2 2 0 0 1 2.8 0L20 21" />
+                    </svg>
+                  </span>
+                  <p class="drop-title">Drop a photo of a cat or dog</p>
+                  <p class="drop-sub">or paste with <kbd>Ctrl</kbd> + <kbd>V</kbd></p>
+                  <span class="btn btn-accent">Browse files</span>
+                  <input id="fileInput" type="file" accept="image/*" hidden />
+                </div>
+                <p class="drop-hint">JPG · PNG · WebP — the photo never leaves your device</p>
+              </div>
+
+              <img class="stage-media" id="preview" alt="The photo you uploaded" hidden />
+              <video class="stage-media" id="video" playsinline muted autoplay hidden></video>
+              <div class="scanline" id="scanline" hidden></div>
+              <div class="stage-tag" id="stageTag" hidden><span class="pulse"></span>Live camera</div>
+            </div>
+
+            <div class="stage-actions">
+              <button class="btn btn-primary" id="camBtn" type="button">Use camera</button>
+              <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
+              <span class="muted small">Photos are processed locally.</span>
+            </div>
+
+            <div class="samples">
+              <span class="muted small">No photo handy?</span>
+              <button class="chip" id="sampleCat" type="button">🐱 Try a cat</button>
+              <button class="chip" id="sampleDog" type="button">🐶 Try a dog</button>
+            </div>
+          </article>
+
+          <article class="card result-card" id="resultCard" aria-live="polite">
+            <div class="result-top">
+              <div class="verdict-emoji" id="resultEmoji" aria-hidden="true">🐾</div>
+              <div class="verdict-copy">
+                <p class="result-kicker">Prediction</p>
+                <h2 class="result-label" id="resultLabel">Waiting for a photo</h2>
+                <p class="result-sub" id="resultSub">Upload a picture or start your camera to see the model think.</p>
+              </div>
+              <div class="ring" id="ring" style="--p: 0">
+                <span id="ringValue">–</span>
+              </div>
+            </div>
+            <div class="scores" id="scores"></div>
+            <p class="result-note" id="resultNote" hidden></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ======================= TRAIN ======================= -->
+      <section class="panel" id="panel-train" role="tabpanel" aria-labelledby="tab-train" hidden>
+        <div class="train-grid">
+          <article class="card">
+            <div class="card-head">
+              <h2>Teach it in the browser</h2>
+              <p class="muted">Capture photos of two classes. MobileNet turns each photo into a fingerprint, then a k-nearest-neighbours classifier compares them — no server round trip, and your photos never leave this tab.</p>
+            </div>
+
+            <div class="stage stage-cam">
+              <video class="stage-media" id="trainVideo" playsinline muted autoplay hidden></video>
+              <div class="cam-placeholder" id="camPlaceholder">
+                <span class="drop-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 8.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-1.5" />
+                    <path d="m21 8-6 4 6 4V8Z" />
+                  </svg>
+                </span>
+                <p>Camera is off</p>
+                <p class="muted small">No webcam? Add photos from your device instead.</p>
+              </div>
+              <div class="live-tag" id="liveTag" hidden><span class="pulse"></span><span id="liveText">—</span></div>
+            </div>
+
+            <div class="stage-actions">
+              <button class="btn btn-primary" id="trainCamBtn" type="button">Start camera</button>
+              <span class="muted small" id="trainHint">15+ photos per class, different angles and light.</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="class-card">
+              <div class="class-top">
+                <span class="swatch swatch-a" aria-hidden="true"></span>
+                <input class="class-input" id="nameA" value="Cat" maxlength="18" aria-label="Name of first class" />
+                <span class="class-count" id="countA">0</span>
+              </div>
+              <div class="row">
+                <button class="btn btn-soft capture" type="button" data-index="0" data-count="1">Capture</button>
+                <button class="btn btn-soft capture" type="button" data-index="0" data-count="8">Burst ×8</button>
+                <label class="btn btn-soft file-btn">Add photos<input type="file" id="filesA" accept="image/*" multiple hidden /></label>
+              </div>
+            </div>
+
+            <div class="class-card">
+              <div class="class-top">
+                <span class="swatch swatch-b" aria-hidden="true"></span>
+                <input class="class-input" id="nameB" value="Dog" maxlength="18" aria-label="Name of second class" />
+                <span class="class-count" id="countB">0</span>
+              </div>
+              <div class="row">
+                <button class="btn btn-soft capture" type="button" data-index="1" data-count="1">Capture</button>
+                <button class="btn btn-soft capture" type="button" data-index="1" data-count="8">Burst ×8</button>
+                <label class="btn btn-soft file-btn">Add photos<input type="file" id="filesB" accept="image/*" multiple hidden /></label>
+              </div>
+            </div>
+
+            <div class="train-actions">
+              <button class="btn btn-accent" id="activateBtn" type="button" disabled>Use my model</button>
+              <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+            </div>
+            <p class="muted small" id="trainStatus" role="status">Add at least 3 photos per class to activate.</p>
+            <p class="muted tiny">Samples live in this tab only. Reloading clears them.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ======================= HOW ======================= -->
+      <section class="panel" id="panel-how" role="tabpanel" aria-labelledby="tab-how" hidden>
+        <div class="how-grid">
+          <article class="card step">
+            <span class="step-number">01</span>
+            <h3>Teachable Machine</h3>
+            <p>Train a cat vs dog model on <span class="nowrap">teachablemachine.withgoogle.com</span>, export it as TensorFlow.js, and drop <code>model.json</code>, <code>metadata.json</code> and <code>weights.bin</code> into the <code>model/</code> folder. This page picks it up automatically and shows it as the live model.</p>
+          </article>
+          <article class="card step">
+            <span class="step-number">02</span>
+            <h3>Transfer learning</h3>
+            <p>The <strong>Train your own</strong> tab freezes MobileNet — a network already trained on a million photos — and uses it as a feature extractor. Your examples become 1280-number fingerprints, and a k-NN classifier picks the closest class at prediction time.</p>
+          </article>
+          <article class="card step">
+            <span class="step-number">03</span>
+            <h3>Zero-shot preview</h3>
+            <p>Before you add a model, the page runs MobileNet's ImageNet predictions and groups the cat and dog breeds together. It is a rough preview, not a trained classifier — perfect for checking that the camera and interface work.</p>
+          </article>
+        </div>
+
+        <div class="how-grid two">
+          <article class="card">
+            <h3>Which model am I seeing?</h3>
+            <ul class="list">
+              <li><strong>Teachable Machine model</strong> — files found in <code>model/</code> or passed with <code>?model=…</code>.</li>
+              <li><strong>Your trained model</strong> — the in-browser k-NN built in the second tab.</li>
+              <li><strong>Preview model</strong> — ImageNet grouping, shown when no trained model exists.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Better accuracy, every time</h3>
+            <ul class="list">
+              <li>Use 50–150 photos per class, from many angles and lighting conditions.</li>
+              <li>Keep the background varied, but make the subject fill the frame.</li>
+              <li>Test on images that were <em>not</em> in the training set.</li>
+              <li>Watch out for look-alikes (a fluffy white cat vs a small dog) and for photos that are mostly background.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Built with Teachable Machine + TensorFlow.js</span>
+    <span class="footer-dot" aria-hidden="true">·</span>
+    <span>All inference happens in your browser</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">PawScan needs JavaScript enabled to run the model.</p>
+  </noscript>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/knn-classifier@1.2.6/dist/knn-classifier.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
