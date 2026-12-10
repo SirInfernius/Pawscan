@@ -5,7 +5,7 @@ A polished, **browser-only** image classifier built with **Google Teachable Mach
 backend, no account, and no photo ever leaves your device.
 
 > **Source:** https://github.com/SirInfernius/Pawscan
-> **Live demo:** https://sirinfernius.github.io/pawscan/ (enable GitHub Pages once — see below)
+> **Live demo:** https://sirinfernius.github.io/Pawscan/
 
 ---
 
@@ -129,7 +129,8 @@ git push -u origin main
 
 Then on GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch →
 Branch: `main` / `(root)` → Save**. Your site appears at
-`https://<your-username>.github.io/pawscan/` within a minute.
+`https://<your-username>.github.io/<repo-name>/` within a minute (the repo name is
+case-sensitive in the URL — match it exactly).
 
 > Camera access works on the `https://` GitHub Pages URL. On `http://localhost` it also works.
 
